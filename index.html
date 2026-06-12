@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Programme Complet — 115→90kg</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&display=swap');
+
+  :root {
+    --black: #0a0a0a;
+    --panel: #1c1c1c;
+    --border: #2a2a2a;
+    --fire: #ff4d00;
+    --gold: #f5c842;
+    --ice: #00c2ff;
+    --green: #00e676;
+    --white: #f0f0f0;
+    --muted: #888;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--black); color: var(--white); font-family: 'Inter', sans-serif; font-size: 14px; line-height: 1.6; }
+
+  /* NAV TABS */
+  .nav-tabs {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10,10,10,0.96);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 0;
+    backdrop-filter: blur(8px);
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 14px 8px;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 14px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+  .tab-btn.active { color: var(--white); border-bottom-color: var(--fire); }
+  .tab-btn:hover:not(.active) { color: var(--white); }
+
+  /* PANELS */
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, #0a0a0a 0%, #1a0a00 50%, #0a0a0a 100%);
+    border-bottom: 2px solid var(--fire);
+    padding: 48px 24px 36px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(255,77,0,0.12) 0%, transparent 70%);
+  }
+  .hero-tag { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--fire); margin-bottom: 12px; font-weight: 600; position: relative; }
+  .hero h1 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(52px, 10vw, 96px); letter-spacing: 2px; line-height: 1; color: var(--white); position: relative; }
+  .hero h1 span { color: var(--fire); }
+  .hero-sub { margin-top: 16px; color: var(--muted); font-size: 13px; letter-spacing: 1px; position: relative; }
+  .stats-row { display: flex; justify-content: center; gap: 32px; margin-top: 28px; flex-wrap: wrap; position: relative; }
+  .stat { text-align: center; }
+  .stat-val { font-family: 'Bebas Neue', sans-serif; font-size: 36px; color: var(--fire); line-height: 1; }
+  .stat-lbl { font-size: 10px; text-transform: uppercase; letter-spacing: 2px; color: var(--muted); margin-top: 4px; }
+
+  .container { max-width: 900px; margin: 0 auto; padding: 0 20px 60px; }
+
+  /* SECTION HEADERS */
+  .section-head { display: flex; align-items: center; gap: 12px; margin: 40px 0 20px; }
+  .section-head .line { flex: 1; height: 1px; background: var(--border); }
+  .section-head h2 { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 3px; color: var(--fire); white-space: nowrap; }
+
+  /* CALORIE BLOCK */
+  .calorie-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .cal-card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
+  .cal-card.highlight { border-color: var(--fire); background: rgba(255,77,0,0.05); }
+  .cal-card.green { border-color: var(--green); background: rgba(0,230,118,0.05); }
+  .cal-card .label { font-size: 10px; text-transform: uppercase; letter-spacing: 2px; color: var(--muted); margin-bottom: 6px; }
+  .cal-card .value { font-family: 'Bebas Neue', sans-serif; font-size: 32px; color: var(--white); line-height: 1; }
+  .cal-card .unit { font-size: 12px; color: var(--muted); }
+  .cal-card.highlight .value { color: var(--fire); }
+  .cal-card.green .value { color: var(--green); }
+
+  .macro-row { display: flex; gap: 10px; margin-bottom: 10px; }
+  .macro { flex: 1; background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 12px; text-align: center; }
+  .macro .m-val { font-family: 'Bebas Neue', sans-serif; font-size: 28px; }
+  .macro .m-lbl { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+  .macro.prot .m-val { color: var(--fire); }
+  .macro.gluc .m-val { color: var(--gold); }
+  .macro.lip .m-val { color: var(--ice); }
+
+  .rules { background: var(--panel); border-left: 3px solid var(--gold); border-radius: 0 8px 8px 0; padding: 16px 20px; margin: 12px 0; list-style: none; }
+  .rules li { margin: 6px 0; font-size: 13px; }
+  .rules li::before { content: '→ '; color: var(--gold); font-weight: 700; }
+
+  /* MEAL PLAN */
+  .meal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 12px 0; }
+  .meal-card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
+  .meal-card .meal-time { font-size: 10px; text-transform: uppercase; letter-spacing: 2px; color: var(--fire); font-weight: 700; margin-bottom: 6px; }
+  .meal-card .meal-name { font-weight: 600; font-size: 13px; margin-bottom: 6px; }
+  .meal-card ul { list-style: none; }
+  .meal-card ul li { font-size: 12px; color: var(--muted); padding: 2px 0; }
+  .meal-card ul li::before { content: '• '; color: var(--gold); }
+  .meal-card .kcal { margin-top: 8px; font-size: 11px; color: var(--green); font-weight: 600; }
+
+  /* WEEK GRID */
+  .week-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 16px 0; }
+  .day-chip { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 10px 4px; text-align: center; font-size: 10px; }
+  .day-chip .d-name { font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 4px; }
+  .day-chip .d-type { font-size: 9px; color: var(--white); line-height: 1.3; }
+  .day-chip.upper { border-color: var(--fire); }
+  .day-chip.lower { border-color: var(--ice); }
+  .day-chip.core { border-color: var(--gold); }
+  .day-chip.cardio { border-color: var(--green); }
+  .day-chip.rest { opacity: 0.4; }
+  .day-chip.upper .d-type { color: var(--fire); }
+  .day-chip.lower .d-type { color: var(--ice); }
+  .day-chip.core .d-type { color: var(--gold); }
+  .day-chip.cardio .d-type { color: var(--green); }
+
+  /* SEANCE CARDS */
+  .seance { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 16px; overflow: hidden; }
+  .seance-header { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--border); background: rgba(255,255,255,0.02); flex-wrap: wrap; }
+  .seance-badge { font-family: 'Bebas Neue', sans-serif; font-size: 13px; padding: 3px 10px; border-radius: 4px; letter-spacing: 2px; }
+  .badge-upper { background: rgba(255,77,0,0.15); color: var(--fire); border: 1px solid var(--fire); }
+  .badge-lower { background: rgba(0,194,255,0.1); color: var(--ice); border: 1px solid var(--ice); }
+  .badge-core { background: rgba(245,200,66,0.1); color: var(--gold); border: 1px solid var(--gold); }
+  .badge-cardio { background: rgba(0,230,118,0.1); color: var(--green); border: 1px solid var(--green); }
+  .seance-title { font-weight: 600; font-size: 15px; }
+  .seance-meta { margin-left: auto; font-size: 11px; color: var(--muted); }
+
+  .exo-table { width: 100%; border-collapse: collapse; }
+  .exo-table thead th { padding: 8px 16px; text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: 2px; color: var(--muted); border-bottom: 1px solid var(--border); background: rgba(0,0,0,0.2); }
+  .exo-table tbody tr { border-bottom: 1px solid rgba(255,255,255,0.04); }
+  .exo-table tbody tr:last-child { border-bottom: none; }
+  .exo-table td { padding: 10px 16px; font-size: 13px; vertical-align: middle; }
+  .exo-table .exo-name { font-weight: 500; }
+  .exo-table .exo-note { font-size: 11px; color: var(--muted); display: block; margin-top: 2px; }
+  .sets { font-family: 'Bebas Neue', sans-serif; font-size: 16px; color: var(--white); }
+  .tag { display: inline-block; font-size: 9px; padding: 2px 7px; border-radius: 3px; text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+  .tag-expl { background: rgba(245,200,66,0.15); color: var(--gold); border: 1px solid rgba(245,200,66,0.3); }
+  .tag-gainage { background: rgba(0,194,255,0.1); color: var(--ice); border: 1px solid rgba(0,194,255,0.3); }
+  .tag-force { background: rgba(255,77,0,0.12); color: var(--fire); border: 1px solid rgba(255,77,0,0.3); }
+  .tag-cardio { background: rgba(0,230,118,0.1); color: var(--green); border: 1px solid rgba(0,230,118,0.3); }
+
+  /* CARDIO BLOCKS */
+  .cardio-block { padding: 16px 18px; }
+  .cardio-interval { display: flex; gap: 8px; margin-bottom: 8px; align-items: stretch; }
+  .ci-step { flex: 1; background: rgba(0,0,0,0.3); border-radius: 6px; padding: 10px 12px; text-align: center; border: 1px solid var(--border); }
+  .ci-step .ci-label { font-size: 9px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 4px; }
+  .ci-step .ci-val { font-family: 'Bebas Neue', sans-serif; font-size: 20px; }
+  .ci-step.effort .ci-val { color: var(--fire); }
+  .ci-step.recup .ci-val { color: var(--ice); }
+  .ci-step.total .ci-val { color: var(--green); }
+  .ci-step.brule .ci-val { color: var(--gold); }
+  .cardio-desc { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.6; }
+  .cardio-desc strong { color: var(--white); }
+
+  /* ZONES FCmax */
+  .zone-bar-wrap { margin: 12px 0; }
+  .zone-row { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .zone-label { width: 80px; font-size: 11px; font-weight: 600; flex-shrink: 0; }
+  .zone-bar-bg { flex: 1; background: var(--border); border-radius: 4px; height: 8px; overflow: hidden; }
+  .zone-bar { height: 100%; border-radius: 4px; }
+  .zone-pct { width: 40px; font-size: 10px; color: var(--muted); text-align: right; }
+  .zone-note { font-size: 10px; color: var(--muted); }
+
+  /* PROGRESSION TABLE */
+  .prog-table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+  .prog-table th { padding: 8px 12px; text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: 2px; color: var(--muted); border-bottom: 1px solid var(--border); background: rgba(0,0,0,0.2); }
+  .prog-table td { padding: 10px 12px; font-size: 13px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  .prog-table tr:last-child td { border-bottom: none; }
+  .prog-table .week-num { font-family: 'Bebas Neue', sans-serif; font-size: 18px; color: var(--fire); }
+  .prog-table .poids { font-family: 'Bebas Neue', sans-serif; font-size: 16px; color: var(--white); }
+
+  /* TIPS */
+  .tip-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 8px; }
+  .tip-card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
+  .tip-card .tip-icon { font-size: 20px; margin-bottom: 6px; }
+  .tip-card .tip-title { font-weight: 600; font-size: 13px; margin-bottom: 6px; }
+  .tip-card p { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+  .alert-box { background: rgba(255,77,0,0.06); border: 1px solid rgba(255,77,0,0.3); border-radius: 8px; padding: 14px 18px; margin: 12px 0; font-size: 13px; }
+  .alert-box strong { color: var(--fire); }
+
+  .footer-note { margin-top: 40px; text-align: center; font-size: 11px; color: var(--muted); border-top: 1px solid var(--border); padding-top: 20px; }
+  .footer-note strong { color: var(--fire); }
+
+  @media (max-width: 600px) {
+    .week-grid { grid-template-columns: repeat(4, 1fr); }
+    .cardio-interval { flex-wrap: wrap; }
+    .tab-btn { font-size: 11px; padding: 12px 4px; letter-spacing: 1px; }
+    .exo-table td:nth-child(4) { display: none; }
+    .exo-table th:nth-child(4) { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">Programme Complet — Musculation · Cardio · Nutrition</div>
+  <h1>115 <span>→</span> 90<span>kg</span></h1>
+  <div class="hero-sub">Force · Gainage · Explosivité Football · Brûlage de graisse maximal</div>
+  <div class="stats-row">
+    <div class="stat"><div class="stat-val">25</div><div class="stat-lbl">kg à perdre</div></div>
+    <div class="stat"><div class="stat-val">7j</div><div class="stat-lbl">séances / sem</div></div>
+    <div class="stat"><div class="stat-val">~2400</div><div class="stat-lbl">kcal / jour</div></div>
+    <div class="stat"><div class="stat-val">~1500</div><div class="stat-lbl">kcal brûlées/j</div></div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="nav-tabs">
+  <button class="tab-btn active" onclick="showTab('muscu')">💪 Muscu</button>
+  <button class="tab-btn" onclick="showTab('cardio')">🔥 Cardio</button>
+  <button class="tab-btn" onclick="showTab('nutrition')">🥩 Nutrition</button>
+  <button class="tab-btn" onclick="showTab('planning')">📅 Planning</button>
+</div>
+
+<!-- ===== ONGLET MUSCU ===== -->
+<div id="tab-muscu" class="tab-panel active">
+<div class="container">
+
+  <div class="section-head"><div class="line"></div><h2>📅 Semaine Type</h2><div class="line"></div></div>
+  <div class="week-grid">
+    <div class="day-chip upper"><div class="d-name">Lun</div><div class="d-type">Haut du Corps A + Cardio post</div></div>
+    <div class="day-chip lower"><div class="d-name">Mar</div><div class="d-type">Bas + Explo + HIIT final</div></div>
+    <div class="day-chip core"><div class="d-name">Mer</div><div class="d-type">Core + Course longue</div></div>
+    <div class="day-chip upper"><div class="d-name">Jeu</div><div class="d-type">Haut du Corps B + Cardio post</div></div>
+    <div class="day-chip lower"><div class="d-name">Ven</div><div class="d-type">Bas + Vitesse + HIIT final</div></div>
+    <div class="day-chip cardio"><div class="d-name">Sam</div><div class="d-type">Cardio dédié + Marche</div></div>
+    <div class="day-chip rest"><div class="d-name">Dim</div><div class="d-type">Repos total</div></div>
+  </div>
+
+  <div class="section-head"><div class="line"></div><h2>💪 Séances Musculation</h2><div class="line"></div></div>
+
+  <!-- LUNDI -->
+  <div class="seance">
+    <div class="seance-header">
+      <span class="seance-badge badge-upper">LUNDI</span>
+      <span class="seance-title">Haut du Corps A — Poussée + Gainage</span>
+      <span class="seance-meta">~60 min muscu + 20 min cardio</span>
+    </div>
+    <table class="exo-table">
+      <thead><tr><th>Exercice</th><th>Séries × Reps</th><th>Repos</th><th>Note</th></tr></thead>
+      <tbody>
+        <tr><td><span class="exo-name">Développé couché (barre)</span><span class="tag tag-force">Force</span></td><td><span class="sets">4 × 8</span></td><td>90s</td><td>Charge lourde, descente contrôlée</td></tr>
+        <tr><td><span class="exo-name">Développé incliné (haltères)</span></td><td><span class="sets">3 × 10</span></td><td>75s</td><td>Angle 30-45°</td></tr>
+        <tr><td><span class="exo-name">Élévations latérales</span></td><td><span class="sets">3 × 12</span></td><td>60s</td><td>Épaules larges = silhouette athlétique</td></tr>
+        <tr><td><span class="exo-name">Dips (lest si dispo)</span><span class="tag tag-force">Force</span></td><td><span class="sets">4 × 8</span></td><td>90s</td><td>Corps droit, descente complète</td></tr>
+        <tr><td><span class="exo-name">Curl barre Z</span></td><td><span class="sets">3 × 10</span></td><td>60s</td><td>Contraction haute tenue 1s</td></tr>
+        <tr><td><span class="exo-name">Planche frontale</span><span class="tag tag-gainage">Gainage</span></td><td><span class="sets">3 × 45s</span></td><td>45s</td><td>Fessiers contractés</td></tr>
+        <tr><td><span class="exo-name">Chaise romaine — Relevés de jambes</span><span class="tag tag-gainage">Gainage</span></td><td><span class="sets">3 × 15</span></td><td>60s</td><td>Pas d'élan, amplitude complète</td></tr>
+        <tr><td><span class="exo-name" style="color:var(--green)">🔥 Cardio finisher — Vélo / Rameur</span><span class="tag tag-cardio">Cardio</span></td><td><span class="sets">20 min</span></td><td>—</td><td>Zone 2 modérée — 65% FCmax</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- MARDI -->
+  <div class="seance">
+    <div class="seance-header">
+      <span class="seance-badge badge-lower">MARDI</span>
+      <span class="seance-title">Bas du Corps — Force + Explosivité Football</span>
+      <span class="seance-meta">~65 min muscu + HIIT 15 min</span>
+    </div>
+    <table class="exo-table">
+      <thead><tr><th>Exercice</th><th>Séries × Reps</th><th>Repos</th><th>Note</th></tr></thead>
+      <tbody>
+        <tr><td><span class="exo-name">Squat barre (dos)</span><span class="tag tag-force">Force</span></td><td><span class="sets">5 × 5</span></td><td>2 min</td><td>Profondeur sous parallèle, dos plat</td></tr>
+        <tr><td><span class="exo-name">Fentes marchées haltères</span></td><td><span class="sets">4 × 10/j</span></td><td>90s</td><td>Étape longue, genou flottant</td></tr>
+        <tr><td><span class="exo-name">Soulevé de terre roumain</span><span class="tag tag-force">Force</span></td><td><span class="sets">4 × 8</span></td><td>90s</td><td>IJ + fessiers — propulsion foot</td></tr>
+        <tr><td><span class="exo-name">Sauts en contrebas (box jumps sol)</span><span class="tag tag-expl">Explosivité</span></td><td><span class="sets">5 × 6</span></td><td>90s</td><td>Réception souple, rebond immédiat</td></tr>
+        <tr><td><span class="exo-name">Sprints montées de genoux</span><span class="tag tag-expl">Explosivité</span></td><td><span class="sets">6 × 15s</span></td><td>45s</td><td>Cadence maximale — 100% effort</td></tr>
+        <tr><td><span class="exo-name">Extensions mollets debout</span></td><td><span class="sets">4 × 15</span></td><td>60s</td><td>Montée lente, étirement complet</td></tr>
+        <tr><td><span class="exo-name">Crunchs obliques chaise romaine</span><span class="tag tag-gainage">Gainage</span></td><td><span class="sets">3 × 15/c</span></td><td>60s</td><td>Rotation contrôlée du buste</td></tr>
+        <tr><td><span class="exo-name" style="color:var(--green)">🔥 HIIT finisher — Sprints 30/30</span><span class="tag tag-cardio">Cardio</span></td><td><span class="sets">15 min</span></td><td>—</td><td>30s sprint / 30s marche × 15 tours</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- MERCREDI -->
+  <div class="seance">
+    <div class="seance-header">
+      <span class="seance-badge badge-core">MERCREDI</span>
+      <span class="seance-title">Full Core + Course Longue</span>
+      <span class="seance-meta">~40 min core + 35 min course</span>
+    </div>
+    <table class="exo-table">
+      <thead><tr><th>Exercice</th><th>Séries × Durée</th><th>Repos</th><th>Note</th></tr></thead>
+      <tbody>
+        <tr><td><span class="exo-name">Planche frontale</span><span class="tag tag-gainage">Gainage</span></td><td><span class="sets">4 × 60s</span></td><td>45s</td><td>+5s chaque semaine</td></tr>
+        <tr><td><span class="exo-name">Planche latérale</span><span class="tag tag-gainage">Gainage</span></td><td><span class="sets">3 × 45s/c</span></td><td>45s</td><td>Hanche haute, corps aligné</td></tr>
+        <tr><td><span class="exo-name">Relevés de jambes chaise romaine</span><span class="tag tag-gainage">Gainage</span></td><td><span class="sets">4 × 20</span></td><td>60s</td><td>Jambes tendues si possible</td></tr>
+        <tr><td><span class="exo-name">Russian twist lesté</span><span class="tag tag-gainage">Gainage</span></td><td><span class="sets">3 × 20/c</span></td><td>60s</td><td>Haltère léger, rotation complète</td></tr>
+        <tr><td><span class="exo-name">Hollow body hold</span><span class="tag tag-gainage">Gainage</span></td><td><span class="sets">3 × 30s</span></td><td>45s</td><td>Lombaires collées au sol</td></tr>
+        <tr><td><span class="exo-name">Dead bug</span></td><td><span class="sets">3 × 10/c</span></td><td>45s</td><td>Coordination + gainage profond</td></tr>
+        <tr><td><span class="exo-name" style="color:var(--green)">🏃 Course longue — Zone 2</span><span class="tag tag-cardio">Cardio</span></td><td><span class="sets">35 min</span></td><td>—</td><td>Allure confortable, 60-65% FCmax</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- JEUDI -->
+  <div class="seance">
+    <div class="seance-header">
+      <span class="seance-badge badge-upper">JEUDI</span>
+      <span class="seance-title">Haut du Corps B — Tirage + Épaules</span>
+      <span class="seance-meta">~60 min muscu + 20 min cardio</span>
+    </div>
+    <table class="exo-table">
+      <thead><tr><th>Exercice</th><th>Séries × Reps</th><th>Repos</th><th>Note</th></tr></thead>
+      <tbody>
+        <tr><td><span class="exo-name">Rowing barre penché</span><span class="tag tag-force">Force</span></td><td><span class="sets">4 × 8</span></td><td>90s</td><td>Dos plat, coudes le long du corps</td></tr>
+        <tr><td><span class="exo-name">Tirage vertical / Tractions assistées</span></td><td><span class="sets">4 × 10</span></td><td>75s</td><td>Amplitude complète, descente lente</td></tr>
+        <tr><td><span class="exo-name">Développé militaire barre Z</span><span class="tag tag-force">Force</span></td><td><span class="sets">4 × 8</span></td><td>90s</td><td>Debout, core gaîné tout du long</td></tr>
+        <tr><td><span class="exo-name">Oiseau arrière / Face pull</span></td><td><span class="sets">3 × 15</span></td><td>60s</td><td>Santé épaules — indispensable</td></tr>
+        <tr><td><span class="exo-name">Curl marteau</span></td><td><span class="sets">3 × 12</span></td><td>60s</td><td>Avant-bras + biceps long</td></tr>
+        <tr><td><span class="exo-name">Extension triceps barre Z</span></td><td><span class="sets">3 × 12</span></td><td>60s</td><td>Coudes fixes, amplitude totale</td></tr>
+        <tr><td><span class="exo-name">Relevés genoux croisés chaise romaine</span><span class="tag tag-gainage">Gainage</span></td><td><span class="sets">3 × 12/c</span></td><td>60s</td><td>Rotation bassin = obliques</td></tr>
+        <tr><td><span class="exo-name" style="color:var(--green)">🔥 Cardio finisher — Vélo / Elliptique</span><span class="tag tag-cardio">Cardio</span></td><td><span class="sets">20 min</span></td><td>—</td><td>Zone 2 — 65% FCmax</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- VENDREDI -->
+  <div class="seance">
+    <div class="seance-header">
+      <span class="seance-badge badge-lower">VENDREDI</span>
+      <span class="seance-title">Bas du Corps — Changement de Direction & Vitesse</span>
+      <span class="seance-meta">~65 min muscu + HIIT 15 min</span>
+    </div>
+    <table class="exo-table">
+      <thead><tr><th>Exercice</th><th>Séries × Reps</th><th>Repos</th><th>Note</th></tr></thead>
+      <tbody>
+        <tr><td><span class="exo-name">Squat goblet (haltère devant)</span></td><td><span class="sets">4 × 12</span></td><td>75s</td><td>Activation + gainage simultané</td></tr>
+        <tr><td><span class="exo-name">Fentes latérales</span><span class="tag tag-expl">Explosivité</span></td><td><span class="sets">4 × 10/j</span></td><td>75s</td><td>Simule les appuis foot latéraux</td></tr>
+        <tr><td><span class="exo-name">Hip thrust (barre sur banc)</span><span class="tag tag-force">Force</span></td><td><span class="sets">5 × 8</span></td><td>90s</td><td>Meilleur exercice pour les sprints</td></tr>
+        <tr><td><span class="exo-name">Sprint latéral shuffle 5m A/R</span><span class="tag tag-expl">Explosivité</span></td><td><span class="sets">8 × 10s</span></td><td>45s</td><td>Changement de direction pur</td></tr>
+        <tr><td><span class="exo-name">Squat jump atterrissage souple</span><span class="tag tag-expl">Explosivité</span></td><td><span class="sets">5 × 8</span></td><td>90s</td><td>Impulsion max, réception douce</td></tr>
+        <tr><td><span class="exo-name">Step-up rapide sur banc</span><span class="tag tag-expl">Explosivité</span></td><td><span class="sets">4 × 10/j</span></td><td>75s</td><td>Montée explosive, descente contrôlée</td></tr>
+        <tr><td><span class="exo-name">Mountain climbers</span><span class="tag tag-gainage">Gainage</span></td><td><span class="sets">4 × 30s</span></td><td>45s</td><td>Rythme élevé — core + cardio mixte</td></tr>
+        <tr><td><span class="exo-name" style="color:var(--green)">🔥 HIIT finisher — Intervalles course</span><span class="tag tag-cardio">Cardio</span></td><td><span class="sets">15 min</span></td><td>—</td><td>30s sprint / 30s récup × 15 tours</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+</div>
+
+<!-- ===== ONGLET CARDIO ===== -->
+<div id="tab-cardio" class="tab-panel">
+<div class="container">
+
+  <div class="section-head"><div class="line"></div><h2>❤️ Zones de Fréquence Cardiaque</h2><div class="line"></div></div>
+  <p style="color:var(--muted);font-size:13px;margin-bottom:14px;">FCmax estimée à 185 bpm (220 - 35 ans estimé). Ajuste selon ton âge réel.</p>
+  <div class="zone-bar-wrap">
+    <div class="zone-row">
+      <span class="zone-label" style="color:#4fc3f7">Zone 1</span>
+      <div class="zone-bar-bg"><div class="zone-bar" style="width:55%;background:#4fc3f7"></div></div>
+      <span class="zone-pct">50-60%</span>
+      <span class="zone-note">Récupération — marche, étirements</span>
+    </div>
+    <div class="zone-row">
+      <span class="zone-label" style="color:var(--green)">Zone 2</span>
+      <div class="zone-bar-bg"><div class="zone-bar" style="width:65%;background:var(--green)"></div></div>
+      <span class="zone-pct">60-70%</span>
+      <span class="zone-note">Lipolyse max — brûle le gras directement</span>
+    </div>
+    <div class="zone-row">
+      <span class="zone-label" style="color:var(--gold)">Zone 3</span>
+      <div class="zone-bar-bg"><div class="zone-bar" style="width:75%;background:var(--gold)"></div></div>
+      <span class="zone-pct">70-80%</span>
+      <span class="zone-note">Cardio modéré — endurance aérobie</span>
+    </div>
+    <div class="zone-row">
+      <span class="zone-label" style="color:var(--fire)">Zone 4</span>
+      <div class="zone-bar-bg"><div class="zone-bar" style="width:87%;background:var(--fire)"></div></div>
+      <span class="zone-pct">80-90%</span>
+      <span class="zone-note">HIIT — après-brûlure 24-48h (EPOC)</span>
+    </div>
+    <div class="zone-row">
+      <span class="zone-label" style="color:#e53935">Zone 5</span>
+      <div class="zone-bar-bg"><div class="zone-bar" style="width:97%;background:#e53935"></div></div>
+      <span class="zone-pct">90-100%</span>
+      <span class="zone-note">Sprint maximal — explosivité pure</span>
+    </div>
+  </div>
+
+  <div class="section-head"><div class="line"></div><h2>🏃 Séances Cardio Détaillées</h2><div class="line"></div></div>
+
+  <!-- CARDIO LUNDI/JEUDI - FINISHER ZONE 2 -->
+  <div class="seance">
+    <div class="seance-header">
+      <span class="seance-badge badge-cardio">LUN · JEU</span>
+      <span class="seance-title">Finisher Zone 2 — Vélo / Rameur / Elliptique</span>
+      <span class="seance-meta">20 min post-muscu</span>
+    </div>
+    <div class="cardio-block">
+      <div class="cardio-interval">
+        <div class="ci-step"><div class="ci-label">Durée</div><div class="ci-val total">20 min</div></div>
+        <div class="ci-step"><div class="ci-label">Zone FC</div><div class="ci-val recup">Zone 2</div></div>
+        <div class="ci-step"><div class="ci-label">Intensité</div><div class="ci-val">60-65%</div></div>
+        <div class="ci-step"><div class="ci-label">Kcal brûlées</div><div class="ci-val brule">~200</div></div>
+      </div>
+      <p class="cardio-desc">
+        <strong>Objectif :</strong> vider les réserves de glycogène restantes après la muscu pour forcer le corps à puiser dans les graisses. À cette intensité, ton métabolisme utilise directement le gras comme carburant.<br><br>
+        <strong>Comment :</strong> maintiens un rythme où tu peux encore parler en phrases courtes. Pas d'effort maximal. Respiration nasale si possible. Machine au choix selon dispo en salle.
+      </p>
+    </div>
+  </div>
+
+  <!-- CARDIO MARDI/VENDREDI - HIIT SPRINTS -->
+  <div class="seance">
+    <div class="seance-header">
+      <span class="seance-badge badge-cardio">MAR · VEN</span>
+      <span class="seance-title">HIIT Finisher — Sprints 30/30</span>
+      <span class="seance-meta">15 min post-muscu bas du corps</span>
+    </div>
+    <div class="cardio-block">
+      <div class="cardio-interval">
+        <div class="ci-step effort"><div class="ci-label">Sprint</div><div class="ci-val effort">30s</div></div>
+        <div class="ci-step recup"><div class="ci-label">Récup marche</div><div class="ci-val recup">30s</div></div>
+        <div class="ci-step total"><div class="ci-label">Nombre</div><div class="ci-val total">× 15</div></div>
+        <div class="ci-step"><div class="ci-label">Kcal brûlées</div><div class="ci-val brule">~200 + EPOC</div></div>
+      </div>
+      <p class="cardio-desc">
+        <strong>Pourquoi le HIIT :</strong> l'effet EPOC (après-brûlure) fait que tu continues à brûler des graisses 24 à 48h après la séance. C'est le protocole le plus efficace pour perdre du gras en conservant le muscle.<br><br>
+        <strong>Sur le terrain ou tapis :</strong> sprint à 90-100% d'effort pendant 30s, puis marche ou trot 30s de récup. Les 5 premières répétitions semblent faciles — c'est normal. Le vrai travail commence à partir de la 8e.<br><br>
+        <strong>Variante foot :</strong> remplace les sprints droits par des sprints en slalom ou changements de direction — tu travailles les appuis en même temps.
+      </p>
+    </div>
+  </div>
+
+  <!-- CARDIO MERCREDI - COURSE LONGUE -->
+  <div class="seance">
+    <div class="seance-header">
+      <span class="seance-badge badge-cardio">MERCREDI</span>
+      <span class="seance-title">Course Longue — Endurance Zone 2</span>
+      <span class="seance-meta">35 min après core</span>
+    </div>
+    <div class="cardio-block">
+      <div class="cardio-interval">
+        <div class="ci-step"><div class="ci-label">Durée</div><div class="ci-val total">35 min</div></div>
+        <div class="ci-step"><div class="ci-label">Zone FC</div><div class="ci-val recup">Zone 2</div></div>
+        <div class="ci-step"><div class="ci-label">Allure</div><div class="ci-val">Confort</div></div>
+        <div class="ci-step"><div class="ci-label">Kcal brûlées</div><div class="ci-val brule">~350</div></div>
+      </div>
+      <p class="cardio-desc">
+        <strong>La séance lipolyse reine :</strong> c'est ici que tu brûles le plus de gras pur. 35 minutes en Zone 2, ton corps utilise les triglycérides comme carburant principal.<br><br>
+        <strong>Règle d'or :</strong> si tu ne peux pas tenir une conversation, tu vas trop vite. Ralentis. L'objectif n'est pas la performance mais la durée dans la zone de combustion des graisses.<br><br>
+        <strong>Progression :</strong> Semaine 1-2 → 35 min. Semaine 3-4 → 45 min. Augmente de 5 min par semaine maximum.
+      </p>
+    </div>
+  </div>
+
+  <!-- CARDIO SAMEDI - SESSION DÉDIÉE -->
+  <div class="seance">
+    <div class="seance-header">
+      <span class="seance-badge badge-cardio">SAMEDI</span>
+      <span class="seance-title">Session Cardio Dédiée — Brûlage Maximum</span>
+      <span class="seance-meta">60-75 min total</span>
+    </div>
+    <div class="cardio-block">
+      <div class="cardio-interval">
+        <div class="ci-step"><div class="ci-label">Bloc 1</div><div class="ci-val total">20 min</div></div>
+        <div class="ci-step effort"><div class="ci-label">HIIT 20/40</div><div class="ci-val effort">× 20</div></div>
+        <div class="ci-step recup"><div class="ci-label">Bloc 2</div><div class="ci-val recup">30 min</div></div>
+        <div class="ci-step"><div class="ci-label">Kcal totales</div><div class="ci-val brule">~500-600</div></div>
+      </div>
+      <p class="cardio-desc">
+        <strong>Structure :</strong><br>
+        — <strong>5 min échauffement</strong> marche rapide / trot léger<br>
+        — <strong>20 min HIIT 20/40</strong> : 20s effort max (sprint ou vélo intensité max) / 40s récup lente × 20 tours<br>
+        — <strong>5 min transition</strong> marche<br>
+        — <strong>30 min Zone 2</strong> : course ou vélo à 60-65% FCmax — c'est ici que tu brûles le gras stocké<br>
+        — <strong>5 min retour au calme</strong> + étirements<br><br>
+        <strong>Pourquoi cette combinaison :</strong> le HIIT vide le glycogène, puis la Zone 2 force ton corps à basculer sur les lipides. C'est la combinaison la plus efficace pour la lipolyse.
+      </p>
+    </div>
+  </div>
+
+  <!-- PROGRESSION CARDIO -->
+  <div class="section-head"><div class="line"></div><h2>📈 Progression Cardio sur 4 Semaines</h2><div class="line"></div></div>
+  <table class="prog-table">
+    <thead><tr><th>Semaine</th><th>Poids cible</th><th>Course longue</th><th>HIIT</th><th>Samedi</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><span class="week-num">S1</span></td>
+        <td><span class="poids">~113 kg</span></td>
+        <td>35 min Zone 2</td>
+        <td>30/30 × 12</td>
+        <td>HIIT 20/40 × 15 + 25 min Z2</td>
+      </tr>
+      <tr>
+        <td><span class="week-num">S2</span></td>
+        <td><span class="poids">~109 kg</span></td>
+        <td>40 min Zone 2</td>
+        <td>30/30 × 15</td>
+        <td>HIIT 20/40 × 18 + 30 min Z2</td>
+      </tr>
+      <tr>
+        <td><span class="week-num">S3</span></td>
+        <td><span class="poids">~105 kg</span></td>
+        <td>45 min Zone 2</td>
+        <td>30/30 × 18</td>
+        <td>HIIT 20/40 × 20 + 35 min Z2</td>
+      </tr>
+      <tr>
+        <td><span class="week-num">S4</span></td>
+        <td><span class="poids">~100 kg</span></td>
+        <td>50 min Zone 2</td>
+        <td>30/30 × 20</td>
+        <td>HIIT 20/40 × 25 + 40 min Z2</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="alert-box">
+    <strong>Total calories brûlées estimé / semaine (cardio seul) :</strong> ~2000-2500 kcal<br>
+    + déficit alimentaire ~7000 kcal → total déficit hebdo ~9000-9500 kcal = perte de ~1,2-1,4 kg de gras pur par semaine, sans toucher au muscle.
+  </div>
+
+</div>
+</div>
+
+<!-- ===== ONGLET NUTRITION ===== -->
+<div id="tab-nutrition" class="tab-panel">
+<div class="container">
+
+  <div class="section-head"><div class="line"></div><h2>🔥 Bilan Calorique</h2><div class="line"></div></div>
+  <div class="calorie-grid">
+    <div class="cal-card">
+      <div class="label">TDEE de base</div>
+      <div class="value">3400</div>
+      <div class="unit">kcal/jour (115kg, actif)</div>
+    </div>
+    <div class="cal-card green">
+      <div class="label">Cardio brûlé/jour</div>
+      <div class="value">+300</div>
+      <div class="unit">kcal supplémentaires</div>
+    </div>
+    <div class="cal-card highlight">
+      <div class="label">Objectif apport</div>
+      <div class="value">2400</div>
+      <div class="unit">kcal/jour cible</div>
+    </div>
+    <div class="cal-card">
+      <div class="label">Déficit total/jour</div>
+      <div class="value">~1300</div>
+      <div class="unit">kcal en jours d'entraînement</div>
+    </div>
+  </div>
+
+  <div class="macro-row">
+    <div class="macro prot"><div class="m-val">200g</div><div class="m-lbl">Protéines · 800 kcal</div></div>
+    <div class="macro gluc"><div class="m-val">220g</div><div class="m-lbl">Glucides · 880 kcal</div></div>
+    <div class="macro lip"><div class="m-val">80g</div><div class="m-lbl">Lipides · 720 kcal</div></div>
+  </div>
+
+  <div class="section-head"><div class="line"></div><h2>🍽️ Plan Alimentaire Journalier Type</h2><div class="line"></div></div>
+  <div class="meal-grid">
+    <div class="meal-card">
+      <div class="meal-time">7h00 — Réveil</div>
+      <div class="meal-name">Petit déjeuner puissance</div>
+      <ul>
+        <li>5 œufs brouillés</li>
+        <li>80g flocons d'avoine</li>
+        <li>1 banane</li>
+        <li>Café noir sans sucre</li>
+      </ul>
+      <div class="kcal">~650 kcal · 45g prot</div>
+    </div>
+    <div class="meal-card">
+      <div class="meal-time">10h30 — Collation</div>
+      <div class="meal-name">Snack protéiné</div>
+      <ul>
+        <li>200g fromage blanc 0%</li>
+        <li>30g noix / amandes</li>
+        <li>1 pomme</li>
+      </ul>
+      <div class="kcal">~350 kcal · 25g prot</div>
+    </div>
+    <div class="meal-card">
+      <div class="meal-time">13h00 — Déjeuner</div>
+      <div class="meal-name">Repas principal</div>
+      <ul>
+        <li>200g poulet / thon / steak</li>
+        <li>150g riz / patate douce</li>
+        <li>Légumes à volonté</li>
+        <li>Filet d'huile d'olive</li>
+      </ul>
+      <div class="kcal">~650 kcal · 50g prot</div>
+    </div>
+    <div class="meal-card">
+      <div class="meal-time">Pré-séance (30 min avant)</div>
+      <div class="meal-name">Carburant séance</div>
+      <ul>
+        <li>1 banane</li>
+        <li>1 tranche pain complet</li>
+        <li>Café noir (optionnel)</li>
+      </ul>
+      <div class="kcal">~200 kcal · 5g prot</div>
+    </div>
+    <div class="meal-card">
+      <div class="meal-time">Post-séance (30 min max)</div>
+      <div class="meal-name">Fenêtre anabolique</div>
+      <ul>
+        <li>40g whey + eau</li>
+        <li>OU 5 œufs + 1 tranche pain</li>
+        <li>1 fruit simple</li>
+      </ul>
+      <div class="kcal">~300 kcal · 40g prot</div>
+    </div>
+    <div class="meal-card">
+      <div class="meal-time">19h30 — Dîner</div>
+      <div class="meal-name">Repas pauvre en glucides</div>
+      <ul>
+        <li>200g saumon / poisson / viande</li>
+        <li>Légumes cuits à volonté</li>
+        <li>Zéro riz/pâtes le soir</li>
+        <li>Huile olive + épices</li>
+      </ul>
+      <div class="kcal">~450 kcal · 40g prot</div>
+    </div>
+  </div>
+
+  <div class="section-head"><div class="line"></div><h2>⚡ Règles Nutrition Absolues</h2><div class="line"></div></div>
+  <ul class="rules">
+    <li>3L d'eau minimum par jour — la lipolyse est impossible sans hydratation suffisante</li>
+    <li>Glucides uniquement le matin, pré-séance et post-séance. Zéro glucide le soir</li>
+    <li>200g de protéines par jour sans exception — c'est ce qui préserve ton muscle</li>
+    <li>Pas d'alcool. L'alcool stoppe la lipolyse pendant 12-24h (priorité métabolique)</li>
+    <li>Si faim le soir : bouillon chaud, concombre, ou 100g fromage blanc 0%</li>
+    <li>Sel à surveiller — la rétention d'eau peut masquer jusqu'à 2kg de perte de gras réelle</li>
+    <li>Pas de cheat meal les 4 premières semaines — tu es en phase d'attaque</li>
+  </ul>
+
+</div>
+</div>
+
+<!-- ===== ONGLET PLANNING ===== -->
+<div id="tab-planning" class="tab-panel">
+<div class="container">
+
+  <div class="section-head"><div class="line"></div><h2>📅 Planning Semaine Complète</h2><div class="line"></div></div>
+
+  <div class="week-grid">
+    <div class="day-chip upper"><div class="d-name">Lun</div><div class="d-type">Haut A<br>+ Zone 2<br>20 min</div></div>
+    <div class="day-chip lower"><div class="d-name">Mar</div><div class="d-type">Bas Explo<br>+ HIIT<br>15 min</div></div>
+    <div class="day-chip core"><div class="d-name">Mer</div><div class="d-type">Core<br>+ Course<br>35 min</div></div>
+    <div class="day-chip upper"><div class="d-name">Jeu</div><div class="d-type">Haut B<br>+ Zone 2<br>20 min</div></div>
+    <div class="day-chip lower"><div class="d-name">Ven</div><div class="d-type">Bas Vitesse<br>+ HIIT<br>15 min</div></div>
+    <div class="day-chip cardio"><div class="d-name">Sam</div><div class="d-type">Cardio dédié<br>HIIT + Z2<br>70 min</div></div>
+    <div class="day-chip rest"><div class="d-name">Dim</div><div class="d-type">Repos<br>total</div></div>
+  </div>
+
+  <div class="section-head"><div class="line"></div><h2>📊 Projection Perte de Poids</h2><div class="line"></div></div>
+  <table class="prog-table">
+    <thead><tr><th>Semaine</th><th>Objectif poids</th><th>Déficit cumulé</th><th>Focus</th></tr></thead>
+    <tbody>
+      <tr><td><span class="week-num">Départ</span></td><td><span class="poids">115 kg</span></td><td>—</td><td>Installation du programme</td></tr>
+      <tr><td><span class="week-num">S1</span></td><td><span class="poids">111-113 kg</span></td><td>~9500 kcal</td><td>Adaptation corps + cardio modéré</td></tr>
+      <tr><td><span class="week-num">S2</span></td><td><span class="poids">107-109 kg</span></td><td>~19 000 kcal</td><td>Montée intensité HIIT</td></tr>
+      <tr><td><span class="week-num">S3</span></td><td><span class="poids">103-105 kg</span></td><td>~28 500 kcal</td><td>Course longue +10 min</td></tr>
+      <tr><td><span class="week-num">S4</span></td><td><span class="poids">99-101 kg</span></td><td>~38 000 kcal</td><td>Bilan + passage Phase 2</td></tr>
+    </tbody>
+  </table>
+
+  <div class="section-head"><div class="line"></div><h2>⚡ Clés du Programme</h2><div class="line"></div></div>
+  <div class="tip-grid">
+    <div class="tip-card">
+      <div class="tip-icon">🎯</div>
+      <div class="tip-title">Échauffement 5-10 min</div>
+      <p>Rotations articulaires, 10 squats lents, 30 jumping jacks, activation fessiers. Jamais de séance froide.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">📈</div>
+      <div class="tip-title">Surcharge progressive</div>
+      <p>+2,5 kg ou +1-2 reps chaque semaine sur les mouvements de force. C'est ce qui préserve et construit le muscle en déficit.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">😴</div>
+      <div class="tip-title">Sommeil — non négociable</div>
+      <p>7-8h minimum. C'est pendant le sommeil que la GH est sécrétée, le muscle construit, et le gras métabolisé.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">🥩</div>
+      <div class="tip-title">Whey post-séance</div>
+      <p>40g de protéines dans les 30 min qui suivent. Si pas de whey : 5 œufs ou 200g poulet. Cette fenêtre est critique.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">⚽</div>
+      <div class="tip-title">Spécificité foot</div>
+      <p>Shuffles, fentes latérales, squat jumps et hip thrust reproduisent exactement les patterns de changement de direction.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">💧</div>
+      <div class="tip-title">Hydratation = lipolyse</div>
+      <p>Sans 3L d'eau, ton corps ne peut pas mobiliser le gras correctement. Bois avant d'avoir soif.</p>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    <strong>Programme Complet — Phase 1 : Recomposition Corporelle</strong><br>
+    Musculation 5j · Cardio 7j · Nutrition 2400 kcal · Déficit total ~1300 kcal/j entraînement<br><br>
+    115 kg → 90 kg · 1,85m · Athlète costaud · Objectif : corps dur, gainé, explosif sur le terrain
+  </div>
+
+</div>
+</div>
+
+<script>
+function showTab(name) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+</body>
+</html>
